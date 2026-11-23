@@ -219,6 +219,9 @@
     let study = 50;
     let reputation = 50;
 
+    // Характеристики в начале учебного дня
+    let dayStartStats = {};
+
     // Загрузка игры
     async function initGame() {
         try {
@@ -235,6 +238,14 @@
             money = 2500;
             study = 50;
             reputation = 50;
+
+            // Запоминаем начальные характеристики
+            dayStartStats = {
+                energy: energy,
+                money: money,
+                study: study,
+                reputation: reputation
+            };
 
             updateStats();
             renderScene('start');
