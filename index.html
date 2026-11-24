@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -100,6 +99,49 @@
             font-size: 18px;
             line-height: 1.6;
             margin-bottom: 25px;
+        }
+
+        .day-summary {
+            display: none;
+            background-color: #292929;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .day-summary h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #3a3a3a;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-change {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .summary-positive {
+            color: #81c784;
+        }
+
+        .summary-negative {
+            color: #e57373;
+        }
+
+        .summary-neutral {
+            color: #bdbdbd;
         }
 
         .choices {
@@ -206,6 +248,8 @@
         Загрузка сюжета...
     </div>
 
+    <div class="day-summary" id="day-summary"></div>
+
     <div class="choices" id="choices"></div>
 
 </div>
@@ -239,7 +283,7 @@
             study = 50;
             reputation = 50;
 
-            // Запоминаем начальные характеристики
+            // Запоминаем характеристики в начале учебного дня
             dayStartStats = {
                 energy: energy,
                 money: money,
@@ -308,54 +352,113 @@
     }
 
     function applyChoice(choice) {
-    // Изменяем характеристики
-    energy += choice.energy_change || 0;
-    money += choice.money_change || 0;
-    study += choice.study_change || 0;
-    reputation += choice.reputation_change || 0;
+        // Изменяем характеристики
+        energy += choice.energy_change || 0;
+        money += choice.money_change || 0;
+        study += choice.study_change || 0;
+        reputation += choice.reputation_change || 0;
 
-    // Ограничиваем значения
-    energy = Math.max(0, Math.min(100, energy));
-    money = Math.max(0, money);
-    study = Math.max(0, Math.min(100, study));
-    reputation = Math.max(0, Math.min(100, reputation));
+        // Ограничиваем значения
+        energy = Math.max(0, Math.min(100, energy));
+        money = Math.max(0, money);
+        study = Math.max(0, Math.min(100, study));
+        reputation = Math.max(0, Math.min(100, reputation));
 
-    // Обновляем панель
-    updateStats();
+        // Обновляем панель
+        updateStats();
 
-    // Переходим к следующей сцене
-    renderScene(choice.next_scene);
-}
+        // Переходим к следующей сцене
+        renderScene(choice.next_scene);
+    }
+
     function getChoiceEffects(choice) {
-    const effects = [];
+        const effects = [];
 
-    if (choice.energy_change) {
-        effects.push(`⚡ ${choice.energy_change > 0 ? '+' : ''}${choice.energy_change}`);
+        if (choice.energy_change) {
+            effects.push(`⚡ ${choice.energy_change > 0 ? '+' : ''}${choice.energy_change}`);
+        }
+
+        if (choice.money_change) {
+            effects.push(`💰 ${choice.money_change > 0 ? '+' : ''}${choice.money_change} ₽`);
+        }
+
+        if (choice.study_change) {
+            effects.push(`📚 ${choice.study_change > 0 ? '+' : ''}${choice.study_change}`);
+        }
+
+        if (choice.reputation_change) {
+            effects.push(`⭐ ${choice.reputation_change > 0 ? '+' : ''}${choice.reputation_change}`);
+        }
+
+        return effects.length > 0
+            ? ` (${effects.join(' · ')})`
+            : '';
     }
 
-    if (choice.money_change) {
-        effects.push(`💰 ${choice.money_change > 0 ? '+' : ''}${choice.money_change} ₽`);
-    }
+    // Показываем разницу между начальными и конечными характеристиками
+    function showDaySummary() {
+        const summaryEl = document.getElementById('day-summary');
 
-    if (choice.study_change) {
-        effects.push(`📚 ${choice.study_change > 0 ? '+' : ''}${choice.study_change}`);
-    }
+        const stats = [
+            { name: '⚡ Энергия', start: dayStartStats.energy, current: energy, type: 'percent' },
+            { name: '💰 Деньги', start: dayStartStats.money, current: money, type: 'money' },
+            { name: '📚 Успеваемость', start: dayStartStats.study, current: study, type: 'score' },
+            { name: '⭐ Репутация', start: dayStartStats.reputation, current: reputation, type: 'score' }
+        ];
 
-    if (choice.reputation_change) {
-        effects.push(`⭐ ${choice.reputation_change > 0 ? '+' : ''}${choice.reputation_change}`);
-    }
+        let rowsHtml = '';
 
-    return effects.length > 0
-        ? ` (${effects.join(' · ')})`
-        : '';
-}
+        stats.forEach(stat => {
+            const change = stat.current - stat.start;
+            const sign = change > 0 ? '+' : '';
+
+            let currentText;
+            let changeText;
+
+            if (stat.type === 'money') {
+                currentText = `${stat.current.toLocaleString('ru-RU')} ₽`;
+                changeText = `${sign}${change.toLocaleString('ru-RU')} ₽`;
+            } else if (stat.type === 'percent') {
+                currentText = `${stat.current}%`;
+                changeText = `${sign}${change} п.п.`;
+            } else {
+                currentText = `${stat.current}/100`;
+                changeText = `${sign}${change} пунктов`;
+            }
+
+            const changeClass = change > 0
+                ? 'summary-positive'
+                : change < 0
+                    ? 'summary-negative'
+                    : 'summary-neutral';
+
+            rowsHtml += `
+                <div class="summary-row">
+                    <span>${stat.name}</span>
+                    <span class="summary-change ${changeClass}">
+                        ${currentText} (${changeText})
+                    </span>
+                </div>
+            `;
+        });
+
+        summaryEl.innerHTML = `
+            <h2>Итоги учебного дня</h2>
+            ${rowsHtml}
+        `;
+
+        summaryEl.style.display = 'block';
+    }
 
     // Отображение игровой сцены
     function renderScene(sceneId) {
         const textEl = document.getElementById('scene-text');
         const choicesEl = document.getElementById('choices');
+        const summaryEl = document.getElementById('day-summary');
 
         choicesEl.innerHTML = '';
+        summaryEl.innerHTML = '';
+        summaryEl.style.display = 'none';
 
         if (energy <= 0) {
             textEl.innerText =
@@ -376,6 +479,10 @@
         }
 
         textEl.innerText = scene.text;
+
+        if (sceneId === 'win_day') {
+            showDaySummary();
+        }
 
         if (!scene.choices || scene.choices.length === 0) {
             addRestartButton(choicesEl);
