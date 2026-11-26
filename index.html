@@ -110,6 +110,22 @@
             margin-bottom: 20px;
         }
 
+        .day-rating {
+            margin-top: 18px;
+            padding: 14px;
+            background-color: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .rating-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d9ad39;
+            margin-bottom: 5px;
+        }
+
         .day-summary h2 {
             margin: 0 0 14px;
             font-size: 20px;
@@ -395,6 +411,45 @@
             : '';
     }
 
+    // Определяем оценку прошедшего дня
+function getDayRating() {
+    const studyChange = study - dayStartStats.study;
+    const reputationChange = reputation - dayStartStats.reputation;
+
+    if (energy <= 20) {
+        return {
+            title: '🥱 День на пределе',
+            description: 'Ты сильно устал. В следующий раз постарайся беречь силы.'
+        };
+    }
+
+    if (studyChange >= 10 && reputationChange >= 5) {
+        return {
+            title: '🏆 Продуктивный день!',
+            description: 'Отличная работа! Ты продвинулся в учёбе и укрепил репутацию.'
+        };
+    }
+
+    if (studyChange < 0 && reputationChange < 0) {
+        return {
+            title: '📉 Неудачный день',
+            description: 'Учёба и репутация пострадали. Завтра попробуй другой подход.'
+        };
+    }
+
+    if (studyChange > 0 || reputationChange > 0) {
+        return {
+            title: '👍 Неплохой день',
+            description: 'Есть прогресс! Но впереди ещё много возможностей.'
+        };
+    }
+
+    return {
+        title: '😐 Обычный день',
+        description: 'Особых успехов не было. Завтра будет новый шанс.'
+    };
+}
+
     // Показываем разницу между начальными и конечными характеристиками
     function showDaySummary() {
         const summaryEl = document.getElementById('day-summary');
@@ -442,10 +497,18 @@
             `;
         });
 
-        summaryEl.innerHTML = `
-            <h2>Итоги учебного дня</h2>
-            ${rowsHtml}
-        `;
+        const rating = getDayRating();
+
+summaryEl.innerHTML = `
+    <h2>Итоги учебного дня</h2>
+
+    ${rowsHtml}
+
+    <div class="day-rating">
+        <div class="rating-title">${rating.title}</div>
+        <div>${rating.description}</div>
+    </div>
+`;
 
         summaryEl.style.display = 'block';
     }
