@@ -6,6 +6,10 @@
     <title>Симулятор жизни программиста</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: #121212;
             color: #e0e0e0;
@@ -16,7 +20,6 @@
             min-height: 100vh;
             margin: 0;
             padding: 20px;
-            box-sizing: border-box;
         }
 
         .game-container {
@@ -33,12 +36,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             border-bottom: 1px solid #333;
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
 
-        /* Панель характеристик */
+        .day-number {
+            color: #d9ad39;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
         .stats-panel {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -79,21 +88,10 @@
             transition: width 0.3s ease;
         }
 
-        .energy-bar {
-            background-color: #4caf50;
-        }
-
-        .money-bar {
-            background-color: #d9ad39;
-        }
-
-        .study-bar {
-            background-color: #4285d4;
-        }
-
-        .reputation-bar {
-            background-color: #9b73cf;
-        }
+        .energy-bar { background-color: #4caf50; }
+        .money-bar { background-color: #d9ad39; }
+        .study-bar { background-color: #4285d4; }
+        .reputation-bar { background-color: #9b73cf; }
 
         .scene-text {
             font-size: 18px;
@@ -109,6 +107,32 @@
             padding: 16px;
             margin-bottom: 20px;
         }
+
+        .day-summary h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #3a3a3a;
+        }
+
+        .summary-row:nth-last-child(2) {
+            border-bottom: none;
+        }
+
+        .summary-change {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .summary-positive { color: #81c784; }
+        .summary-negative { color: #e57373; }
+        .summary-neutral { color: #bdbdbd; }
 
         .day-rating {
             margin-top: 18px;
@@ -126,40 +150,6 @@
             margin-bottom: 5px;
         }
 
-        .day-summary h2 {
-            margin: 0 0 14px;
-            font-size: 20px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 8px 0;
-            border-bottom: 1px solid #3a3a3a;
-        }
-
-        .summary-row:last-child {
-            border-bottom: none;
-        }
-
-        .summary-change {
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .summary-positive {
-            color: #81c784;
-        }
-
-        .summary-negative {
-            color: #e57373;
-        }
-
-        .summary-neutral {
-            color: #bdbdbd;
-        }
-
         .choices {
             display: flex;
             flex-direction: column;
@@ -168,7 +158,7 @@
 
         button {
             background-color: #2d2d2d;
-            color: #ffffff;
+            color: #fff;
             border: 1px solid #444;
             padding: 14px 18px;
             border-radius: 8px;
@@ -183,12 +173,17 @@
             border-color: #4caf50;
         }
 
+        button:focus-visible {
+            outline: 2px solid #4caf50;
+            outline-offset: 3px;
+        }
+
         .restart-btn {
             background-color: #4caf50;
             color: #121212;
             font-weight: bold;
             text-align: center;
-            margin-top: 15px;
+            margin-top: 5px;
         }
 
         .restart-btn:hover {
@@ -203,383 +198,478 @@
             .game-container {
                 padding: 18px;
             }
+
+            .summary-row {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
 
 <body>
+    <main class="game-container">
 
-<div class="game-container">
+        <header class="header">
+            <span><strong>Dev Simulator</strong></span>
+            <span class="day-number" id="day-number">День 1</span>
+        </header>
 
-    <div class="header">
-        <span><strong>Dev Simulator</strong></span>
-    </div>
+        <section class="stats-panel">
 
-    <!-- Панель характеристик -->
-    <div class="stats-panel">
-
-        <div class="stat-card">
-            <div class="stat-header">
-                <span>⚡ Энергия</span>
-                <span class="stat-value" id="energy-text">50%</span>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>⚡ Энергия</span>
+                    <span class="stat-value" id="energy-text">50%</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar energy-bar" id="energy-bar"></div>
+                </div>
             </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar energy-bar" id="energy-bar"></div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>💰 Деньги</span>
+                    <span class="stat-value" id="money-text">2500 ₽</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar money-bar" id="money-bar"></div>
+                </div>
             </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>📚 Успеваемость</span>
+                    <span class="stat-value" id="study-text">50/100</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar study-bar" id="study-bar"></div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>⭐ Репутация</span>
+                    <span class="stat-value" id="reputation-text">50/100</span>
+                </div>
+                <div class="stat-bar-container">
+                    <div class="stat-bar reputation-bar" id="reputation-bar"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="scene-text" id="scene-text" aria-live="polite">
+            Загрузка сюжета...
         </div>
 
-        <div class="stat-card">
-            <div class="stat-header">
-                <span>💰 Деньги</span>
-                <span class="stat-value" id="money-text">2500 ₽</span>
-            </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar money-bar" id="money-bar"></div>
-            </div>
-        </div>
+        <section class="day-summary" id="day-summary" aria-live="polite"></section>
 
-        <div class="stat-card">
-            <div class="stat-header">
-                <span>📚 Успеваемость</span>
-                <span class="stat-value" id="study-text">50/100</span>
-            </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar study-bar" id="study-bar"></div>
-            </div>
-        </div>
+        <div class="choices" id="choices"></div>
 
-        <div class="stat-card">
-            <div class="stat-header">
-                <span>⭐ Репутация</span>
-                <span class="stat-value" id="reputation-text">50/100</span>
-            </div>
-            <div class="stat-bar-container">
-                <div class="stat-bar reputation-bar" id="reputation-bar"></div>
-            </div>
-        </div>
+    </main>
 
-    </div>
+    <script>
+        let story = {};
 
-    <div class="scene-text" id="scene-text">
-        Загрузка сюжета...
-    </div>
+        // Номер текущего игрового дня.
+        let dayNumber = 1;
 
-    <div class="day-summary" id="day-summary"></div>
+        // Текущие характеристики персонажа.
+        let energy = 50;
+        let money = 2500;
+        let study = 50;
+        let reputation = 50;
 
-    <div class="choices" id="choices"></div>
+        // Характеристики на начало текущего дня.
+        let dayStartStats = {};
 
-</div>
 
-<script>
-    let story = {};
+        // Загружает сюжет и начинает новую игру.
+        async function initGame() {
+            const sceneText = document.getElementById('scene-text');
 
-    // Начальные характеристики
-    let energy = 50;
-    let money = 2500;
-    let study = 50;
-    let reputation = 50;
+            try {
+                const response = await fetch('story.json');
 
-    // Характеристики в начале учебного дня
-    let dayStartStats = {};
+                if (!response.ok) {
+                    throw new Error('Не удалось загрузить story.json');
+                }
 
-    // Загрузка игры
-    async function initGame() {
-        try {
-            const response = await fetch('story.json');
+                story = await response.json();
 
-            if (!response.ok) {
-                throw new Error('Не удалось загрузить story.json');
+                // Сбрасываем игру к начальным значениям.
+                dayNumber = 1;
+                energy = 50;
+                money = 2500;
+                study = 50;
+                reputation = 50;
+
+                saveDayStartStats();
+
+                document.getElementById('day-number').innerText =
+                    `День ${dayNumber}`;
+
+                updateStats();
+                renderScene('start');
+
+            } catch (error) {
+                console.error(error);
+
+                sceneText.innerText =
+                    'Не удалось загрузить story.json. Проверь, что файл находится рядом с index.html и игра запущена через GitHub Pages или Live Server.';
             }
+        }
 
-            story = await response.json();
 
-            // Сброс характеристик
-            energy = 50;
-            money = 2500;
-            study = 50;
-            reputation = 50;
-
-            // Запоминаем характеристики в начале учебного дня
+        // Сохраняет характеристики в начале текущего дня.
+        function saveDayStartStats() {
             dayStartStats = {
                 energy: energy,
                 money: money,
                 study: study,
                 reputation: reputation
             };
+        }
+
+
+        // Начинает следующий день.
+        function startNextDay() {
+            dayNumber++;
+
+            // Восстанавливаем до 30 единиц энергии.
+            energy = Math.min(100, energy + 30);
+
+            saveDayStartStats();
+
+            document.getElementById('day-number').innerText =
+                `День ${dayNumber}`;
 
             updateStats();
             renderScene('start');
-
-        } catch (e) {
-            document.getElementById('scene-text').innerText =
-                'Ошибка загрузки story.json. Если открываете файл локально, запустите через Live Server или GitHub Pages.';
-        }
-    }
-
-    // Изменение энергии
-    function updateEnergy(change) {
-        energy += change;
-
-        if (energy > 100) energy = 100;
-        if (energy < 0) energy = 0;
-
-        updateStats();
-    }
-
-    // Обновление всех характеристик
-    function updateStats() {
-
-        // Энергия
-        document.getElementById('energy-text').innerText =
-            `Энергия: ${energy}%`;
-
-        const energyBar = document.getElementById('energy-bar');
-
-        energyBar.style.width = energy + '%';
-
-        if (energy > 50) {
-            energyBar.style.backgroundColor = '#4caf50';
-        } else if (energy > 20) {
-            energyBar.style.backgroundColor = '#ff9800';
-        } else {
-            energyBar.style.backgroundColor = '#f44336';
         }
 
-        // Деньги
-        document.getElementById('money-text').innerText =
-            money.toLocaleString('ru-RU') + ' ₽';
 
-        document.getElementById('money-bar').style.width =
-            Math.min(money / 5000 * 100, 100) + '%';
+        // Обновляет отображение всех характеристик.
+        function updateStats() {
 
-        // Успеваемость
-        document.getElementById('study-text').innerText =
-            study + '/100';
+            // Энергия.
+            document.getElementById('energy-text').innerText =
+                `Энергия: ${energy}%`;
 
-        document.getElementById('study-bar').style.width =
-            study + '%';
+            document.getElementById('energy-bar').style.width =
+                `${energy}%`;
 
-        // Репутация
-        document.getElementById('reputation-text').innerText =
-            reputation + '/100';
+            const energyBar = document.getElementById('energy-bar');
 
-        document.getElementById('reputation-bar').style.width =
-            reputation + '%';
-    }
-
-    function applyChoice(choice) {
-        // Изменяем характеристики
-        energy += choice.energy_change || 0;
-        money += choice.money_change || 0;
-        study += choice.study_change || 0;
-        reputation += choice.reputation_change || 0;
-
-        // Ограничиваем значения
-        energy = Math.max(0, Math.min(100, energy));
-        money = Math.max(0, money);
-        study = Math.max(0, Math.min(100, study));
-        reputation = Math.max(0, Math.min(100, reputation));
-
-        // Обновляем панель
-        updateStats();
-
-        // Переходим к следующей сцене
-        renderScene(choice.next_scene);
-    }
-
-    function getChoiceEffects(choice) {
-        const effects = [];
-
-        if (choice.energy_change) {
-            effects.push(`⚡ ${choice.energy_change > 0 ? '+' : ''}${choice.energy_change}`);
-        }
-
-        if (choice.money_change) {
-            effects.push(`💰 ${choice.money_change > 0 ? '+' : ''}${choice.money_change} ₽`);
-        }
-
-        if (choice.study_change) {
-            effects.push(`📚 ${choice.study_change > 0 ? '+' : ''}${choice.study_change}`);
-        }
-
-        if (choice.reputation_change) {
-            effects.push(`⭐ ${choice.reputation_change > 0 ? '+' : ''}${choice.reputation_change}`);
-        }
-
-        return effects.length > 0
-            ? ` (${effects.join(' · ')})`
-            : '';
-    }
-
-    // Определяем оценку прошедшего дня
-function getDayRating() {
-    const studyChange = study - dayStartStats.study;
-    const reputationChange = reputation - dayStartStats.reputation;
-
-    if (energy <= 20) {
-        return {
-            title: '🥱 День на пределе',
-            description: 'Ты сильно устал. В следующий раз постарайся беречь силы.'
-        };
-    }
-
-    if (studyChange >= 10 && reputationChange >= 5) {
-        return {
-            title: '🏆 Продуктивный день!',
-            description: 'Отличная работа! Ты продвинулся в учёбе и укрепил репутацию.'
-        };
-    }
-
-    if (studyChange < 0 && reputationChange < 0) {
-        return {
-            title: '📉 Неудачный день',
-            description: 'Учёба и репутация пострадали. Завтра попробуй другой подход.'
-        };
-    }
-
-    if (studyChange > 0 || reputationChange > 0) {
-        return {
-            title: '👍 Неплохой день',
-            description: 'Есть прогресс! Но впереди ещё много возможностей.'
-        };
-    }
-
-    return {
-        title: '😐 Обычный день',
-        description: 'Особых успехов не было. Завтра будет новый шанс.'
-    };
-}
-
-    // Показываем разницу между начальными и конечными характеристиками
-    function showDaySummary() {
-        const summaryEl = document.getElementById('day-summary');
-
-        const stats = [
-            { name: '⚡ Энергия', start: dayStartStats.energy, current: energy, type: 'percent' },
-            { name: '💰 Деньги', start: dayStartStats.money, current: money, type: 'money' },
-            { name: '📚 Успеваемость', start: dayStartStats.study, current: study, type: 'score' },
-            { name: '⭐ Репутация', start: dayStartStats.reputation, current: reputation, type: 'score' }
-        ];
-
-        let rowsHtml = '';
-
-        stats.forEach(stat => {
-            const change = stat.current - stat.start;
-            const sign = change > 0 ? '+' : '';
-
-            let currentText;
-            let changeText;
-
-            if (stat.type === 'money') {
-                currentText = `${stat.current.toLocaleString('ru-RU')} ₽`;
-                changeText = `${sign}${change.toLocaleString('ru-RU')} ₽`;
-            } else if (stat.type === 'percent') {
-                currentText = `${stat.current}%`;
-                changeText = `${sign}${change} п.п.`;
+            if (energy > 50) {
+                energyBar.style.backgroundColor = '#4caf50';
+            } else if (energy > 20) {
+                energyBar.style.backgroundColor = '#ff9800';
             } else {
-                currentText = `${stat.current}/100`;
-                changeText = `${sign}${change} пунктов`;
+                energyBar.style.backgroundColor = '#f44336';
             }
 
-            const changeClass = change > 0
-                ? 'summary-positive'
-                : change < 0
-                    ? 'summary-negative'
-                    : 'summary-neutral';
+            // Деньги.
+            document.getElementById('money-text').innerText =
+                `${money.toLocaleString('ru-RU')} ₽`;
 
-            rowsHtml += `
-                <div class="summary-row">
-                    <span>${stat.name}</span>
-                    <span class="summary-change ${changeClass}">
-                        ${currentText} (${changeText})
-                    </span>
+            document.getElementById('money-bar').style.width =
+                `${Math.min(money / 5000 * 100, 100)}%`;
+
+            // Успеваемость.
+            document.getElementById('study-text').innerText =
+                `${study}/100`;
+
+            document.getElementById('study-bar').style.width =
+                `${study}%`;
+
+            // Репутация.
+            document.getElementById('reputation-text').innerText =
+                `${reputation}/100`;
+
+            document.getElementById('reputation-bar').style.width =
+                `${reputation}%`;
+        }
+
+
+        // Применяет последствия выбранного действия.
+        function applyChoice(choice) {
+
+            energy += choice.energy_change || 0;
+            money += choice.money_change || 0;
+            study += choice.study_change || 0;
+            reputation += choice.reputation_change || 0;
+
+            // Ограничиваем значения.
+            energy = Math.max(0, Math.min(100, energy));
+            money = Math.max(0, money);
+            study = Math.max(0, Math.min(100, study));
+            reputation = Math.max(0, Math.min(100, reputation));
+
+            updateStats();
+
+            renderScene(choice.next_scene);
+        }
+
+
+        // Показывает последствия выбора прямо на кнопках.
+        function getChoiceEffects(choice) {
+            const effects = [];
+
+            if (choice.energy_change) {
+                effects.push(
+                    `⚡ ${choice.energy_change > 0 ? '+' : ''}${choice.energy_change}`
+                );
+            }
+
+            if (choice.money_change) {
+                effects.push(
+                    `💰 ${choice.money_change > 0 ? '+' : ''}${choice.money_change} ₽`
+                );
+            }
+
+            if (choice.study_change) {
+                effects.push(
+                    `📚 ${choice.study_change > 0 ? '+' : ''}${choice.study_change}`
+                );
+            }
+
+            if (choice.reputation_change) {
+                effects.push(
+                    `⭐ ${choice.reputation_change > 0 ? '+' : ''}${choice.reputation_change}`
+                );
+            }
+
+            return effects.length > 0
+                ? ` (${effects.join(' · ')})`
+                : '';
+        }
+
+
+        // Определяет оценку прошедшего дня.
+        function getDayRating() {
+            const studyChange = study - dayStartStats.study;
+            const reputationChange =
+                reputation - dayStartStats.reputation;
+
+            if (energy <= 20) {
+                return {
+                    title: '🥱 День на пределе',
+                    description: 'Ты сильно устал. В следующий раз постарайся беречь силы.'
+                };
+            }
+
+            if (studyChange >= 10 && reputationChange >= 5) {
+                return {
+                    title: '🏆 Продуктивный день!',
+                    description: 'Отличная работа! Ты продвинулся в учёбе и укрепил репутацию.'
+                };
+            }
+
+            if (studyChange < 0 && reputationChange < 0) {
+                return {
+                    title: '📉 Неудачный день',
+                    description: 'Учёба и репутация пострадали. Завтра попробуй другой подход.'
+                };
+            }
+
+            if (studyChange > 0 || reputationChange > 0) {
+                return {
+                    title: '👍 Неплохой день',
+                    description: 'Есть прогресс! Но впереди ещё много возможностей.'
+                };
+            }
+
+            return {
+                title: '😐 Обычный день',
+                description: 'Особых успехов не было. Завтра будет новый шанс.'
+            };
+        }
+
+
+        // Показывает изменения характеристик за текущий день.
+        function showDaySummary() {
+            const summaryEl = document.getElementById('day-summary');
+
+            const stats = [
+                {
+                    name: '⚡ Энергия',
+                    start: dayStartStats.energy,
+                    current: energy,
+                    type: 'percent'
+                },
+                {
+                    name: '💰 Деньги',
+                    start: dayStartStats.money,
+                    current: money,
+                    type: 'money'
+                },
+                {
+                    name: '📚 Успеваемость',
+                    start: dayStartStats.study,
+                    current: study,
+                    type: 'score'
+                },
+                {
+                    name: '⭐ Репутация',
+                    start: dayStartStats.reputation,
+                    current: reputation,
+                    type: 'score'
+                }
+            ];
+
+            let rowsHtml = '';
+
+            stats.forEach(stat => {
+                const change = stat.current - stat.start;
+                const sign = change > 0 ? '+' : '';
+
+                let currentText;
+                let changeText;
+
+                if (stat.type === 'money') {
+                    currentText =
+                        `${stat.current.toLocaleString('ru-RU')} ₽`;
+
+                    changeText =
+                        `${sign}${change.toLocaleString('ru-RU')} ₽`;
+
+                } else if (stat.type === 'percent') {
+                    currentText = `${stat.current}%`;
+                    changeText = `${sign}${change} п.п.`;
+
+                } else {
+                    currentText = `${stat.current}/100`;
+                    changeText = `${sign}${change} пунктов`;
+                }
+
+                const changeClass = change > 0
+                    ? 'summary-positive'
+                    : change < 0
+                        ? 'summary-negative'
+                        : 'summary-neutral';
+
+                rowsHtml += `
+                    <div class="summary-row">
+                        <span>${stat.name}</span>
+
+                        <span class="summary-change ${changeClass}">
+                            ${currentText} (${changeText})
+                        </span>
+                    </div>
+                `;
+            });
+
+            const rating = getDayRating();
+
+            summaryEl.innerHTML = `
+                <h2>Итоги дня ${dayNumber}</h2>
+
+                ${rowsHtml}
+
+                <div class="day-rating">
+                    <div class="rating-title">
+                        ${rating.title}
+                    </div>
+
+                    <div>${rating.description}</div>
                 </div>
             `;
-        });
 
-        const rating = getDayRating();
-
-summaryEl.innerHTML = `
-    <h2>Итоги учебного дня</h2>
-
-    ${rowsHtml}
-
-    <div class="day-rating">
-        <div class="rating-title">${rating.title}</div>
-        <div>${rating.description}</div>
-    </div>
-`;
-
-        summaryEl.style.display = 'block';
-    }
-
-    // Отображение игровой сцены
-    function renderScene(sceneId) {
-        const textEl = document.getElementById('scene-text');
-        const choicesEl = document.getElementById('choices');
-        const summaryEl = document.getElementById('day-summary');
-
-        choicesEl.innerHTML = '';
-        summaryEl.innerHTML = '';
-        summaryEl.style.display = 'none';
-
-        if (energy <= 0) {
-            textEl.innerText =
-                'Ты уснул прямо лицом на клавиатуре. Сон победил.';
-
-            addRestartButton(choicesEl);
-            return;
+            summaryEl.style.display = 'block';
         }
 
-        const scene = story[sceneId];
 
-        if (!scene) {
-            textEl.innerText =
-                'Сцена не найдена! Пора сделать новый коммит и дописать её в story.json.';
+        // Отображает указанную сцену.
+        function renderScene(sceneId) {
+            const textEl = document.getElementById('scene-text');
+            const choicesEl = document.getElementById('choices');
+            const summaryEl = document.getElementById('day-summary');
 
-            addRestartButton(choicesEl);
-            return;
+            choicesEl.innerHTML = '';
+            summaryEl.innerHTML = '';
+            summaryEl.style.display = 'none';
+
+            // Если энергия закончилась, игра завершается.
+            if (energy <= 0) {
+                textEl.innerText =
+                    'Ты уснул прямо лицом на клавиатуре. Сон победил.';
+
+                addRestartButton(choicesEl);
+                return;
+            }
+
+            const scene = story[sceneId];
+
+            if (!scene) {
+                textEl.innerText =
+                    'Сцена не найдена! Проверь её название в story.json.';
+
+                addRestartButton(choicesEl);
+                return;
+            }
+
+            // Показываем номер дня.
+            textEl.innerText = sceneId === 'start' && dayNumber > 1
+                ? `День ${dayNumber}. ${scene.text}`
+                : scene.text;
+
+            // Финальная сцена завершает текущий день.
+            if (sceneId === 'win_day') {
+                showDaySummary();
+
+                addNextDayButton(choicesEl);
+                addRestartButton(choicesEl);
+
+                return;
+            }
+
+            if (!scene.choices || scene.choices.length === 0) {
+                addRestartButton(choicesEl);
+                return;
+            }
+
+            // Создаём кнопки выбора.
+            scene.choices.forEach(choice => {
+                const btn = document.createElement('button');
+
+                btn.innerText =
+                    choice.text + getChoiceEffects(choice);
+
+                btn.onclick = () => applyChoice(choice);
+
+                choicesEl.appendChild(btn);
+            });
         }
 
-        textEl.innerText = scene.text;
 
-        if (sceneId === 'win_day') {
-            showDaySummary();
-        }
-
-        if (!scene.choices || scene.choices.length === 0) {
-            addRestartButton(choicesEl);
-            return;
-        }
-
-        scene.choices.forEach(choice => {
+        // Кнопка начала новой игры.
+        function addRestartButton(container) {
             const btn = document.createElement('button');
 
-            btn.innerText = choice.text + getChoiceEffects(choice);
+            btn.className = 'restart-btn';
+            btn.innerText = 'Начать новую игру';
+            btn.onclick = initGame;
 
-            btn.onclick = () => {
-                applyChoice(choice);
-            };
+            container.appendChild(btn);
+        }
 
-            choicesEl.appendChild(btn);
-        });
-    }
 
-    // Кнопка перезапуска
-    function addRestartButton(container) {
-        const btn = document.createElement('button');
+        // Кнопка перехода к следующему игровому дню.
+        function addNextDayButton(container) {
+            const btn = document.createElement('button');
 
-        btn.className = 'restart-btn';
-        btn.innerText = 'Начать день заново';
-        btn.onclick = initGame;
+            btn.className = 'restart-btn';
+            btn.innerText = 'Следующий день';
+            btn.onclick = startNextDay;
 
-        container.appendChild(btn);
-    }
+            container.appendChild(btn);
+        }
 
-    // Запуск игры
-    initGame();
 
-</script>
+        // Запуск игры.
+        initGame();
 
+    </script>
 </body>
 </html>
