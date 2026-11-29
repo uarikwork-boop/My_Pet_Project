@@ -271,6 +271,17 @@
     <script>
         let story = {};
 
+        // Дни недели
+        const WEEK_DAYS = [
+            'Понедельник',
+            'Вторник',
+            'Среда',
+            'Четверг',
+            'Пятница',
+            'Суббота',
+            'Воскресенье'
+        ];
+
         // Номер текущего игрового дня.
         let dayNumber = 1;
 
@@ -282,7 +293,16 @@
 
         // Характеристики на начало текущего дня.
         let dayStartStats = {};
+        
+        // Обновление календаря
+function updateDayLabel() {
+    const dayIndex = (dayNumber - 1) % 7;
 
+    const weekNumber = Math.floor((dayNumber - 1) / 7) + 1;
+
+    document.getElementById('day-number').innerText =
+        `${WEEK_DAYS[dayIndex]} · Неделя ${weekNumber}`;
+}
 
         // Загружает сюжет и начинает новую игру.
         async function initGame() {
@@ -306,8 +326,7 @@
 
                 saveDayStartStats();
 
-                document.getElementById('day-number').innerText =
-                    `День ${dayNumber}`;
+                updateDayLabel();
 
                 updateStats();
                 renderScene('start');
@@ -341,8 +360,7 @@
 
             saveDayStartStats();
 
-            document.getElementById('day-number').innerText =
-                `День ${dayNumber}`;
+            updateDayLabel();
 
             updateStats();
             renderScene('start');
@@ -610,8 +628,7 @@
             }
 
             // Показываем номер дня.
-            textEl.innerText = sceneId === 'start' && dayNumber > 1
-                ? `День ${dayNumber}. ${scene.text}`
+            textEl.innerText = sceneId === 'start' ? `День ${dayNumber}. ${scene.text}`
                 : scene.text;
 
             // Финальная сцена завершает текущий день.
