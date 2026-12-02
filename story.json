@@ -22,6 +22,28 @@
     ]
   },
 
+  "tuesday": {
+    "text": "10:00. Вторник. Сегодня практическая работа по программированию. Преподаватель выдал задание, а до конца пары осталось совсем немного.",
+    "choices": [
+        {
+            "text": "Разобраться с заданием самостоятельно",
+            "energy_change": -15,
+            "money_change": 0,
+            "study_change": 10,
+            "reputation_change": 5,
+            "next_scene": "deadline"
+        },
+        {
+            "text": "Попросить одногруппника скинуть готовое решение",
+            "energy_change": -5,
+            "money_change": 0,
+            "study_change": -5,
+            "reputation_change": 0,
+            "next_scene": "deadline"
+        }
+    ]
+},
+
   "lecture": {
     "text": "Ты на паре. Преподаватель смотрит прямо на тебя и спрашивает: 'Чем отличается INNER JOIN от LEFT JOIN?'",
     "choices": [
