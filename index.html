@@ -303,6 +303,16 @@ function updateDayLabel() {
     document.getElementById('day-number').innerText =
         `${WEEK_DAYS[dayIndex]} · Неделя ${weekNumber}`;
 }
+        // Определяем начальную сцену текущего дня
+function getStartSceneForDay() {
+    const dayIndex = (dayNumber - 1) % 7;
+
+    if (dayIndex === 1) {
+        return 'tuesday';
+    }
+
+    return 'start';
+}
 
         // Загружает сюжет и начинает новую игру.
         async function initGame() {
@@ -329,7 +339,7 @@ function updateDayLabel() {
                 updateDayLabel();
 
                 updateStats();
-                renderScene('start');
+                renderScene(getStartSceneForDay());
 
             } catch (error) {
                 console.error(error);
