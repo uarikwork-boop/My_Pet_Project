@@ -44,6 +44,36 @@
     ]
 },
 
+  "thursday": {
+    "text": "09:15. Четверг. Ты приходишь на пару и узнаёшь неприятную новость: сегодня неожиданная контрольная по программированию. Ты вчера даже не открывал конспект.",
+    "choices": [
+        {
+            "text": "Собраться и решить задания самостоятельно",
+            "energy_change": -20,
+            "money_change": 0,
+            "study_change": 15,
+            "reputation_change": 10,
+            "next_scene": "deadline"
+        },
+        {
+            "text": "Попытаться списать у соседа",
+            "energy_change": -5,
+            "money_change": 0,
+            "study_change": -5,
+            "reputation_change": -10,
+            "next_scene": "deadline"
+        },
+        {
+            "text": "Сдать пустой лист и пойти домой",
+            "energy_change": 5,
+            "money_change": 0,
+            "study_change": -15,
+            "reputation_change": -10,
+            "next_scene": "deadline"
+        }
+    ]
+},
+
   "lecture": {
     "text": "Ты на паре. Преподаватель смотрит прямо на тебя и спрашивает: 'Чем отличается INNER JOIN от LEFT JOIN?'",
     "choices": [
